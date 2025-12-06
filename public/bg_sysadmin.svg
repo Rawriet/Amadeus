@@ -1,0 +1,38 @@
+<svg width="500" height="400" viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="neonBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00f2fe;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e90ff;stop-opacity:1" /> </linearGradient>
+
+    <linearGradient id="neonGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#50fa7b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2ecc71;stop-opacity:1" /> </linearGradient>
+    
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g transform="translate(250, 200)"> <g filter="url(#glow)" fill="none" stroke="url(#neonGreen)" stroke-width="6">
+        <rect x="-120" y="-120" width="240" height="240" transform="rotate(-20)" />
+        
+        <rect x="-90" y="-90" width="180" height="180" transform="rotate(35)" />
+    </g>
+
+    <g filter="url(#glow)">
+        <text x="0" y="10" text-anchor="middle" font-family="'Courier New', monospace, sans-serif" font-weight="900" font-size="48" fill="url(#neonBlue)" letter-spacing="6">
+            AMADEUS
+        </text>
+        
+        <path d="M-100,40 L-80,40 L-60,25 L-40,55 L-20,40 L20,40 L40,25 L60,55 L80,40 L100,40" 
+              stroke="#00f2fe" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+         <circle cx="-105" cy="40" r="6" fill="#00f2fe"/>
+        <circle cx="105" cy="40" r="6" fill="#00f2fe"/>
+    </g>
+    
+  </g>
+</svg>

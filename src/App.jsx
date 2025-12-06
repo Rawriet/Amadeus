@@ -661,6 +661,8 @@ const [cloudImageUrl, setCloudImageUrl] = useState(() => localStorage.getItem('a
 
   // 👇 1. 用户名状态 (默认为空，等待读取)
   const [userName, setUserName] = useState(() => localStorage.getItem('amadeus_username') || '');
+  // 👇👇👇 [新增] 专门用于名字输入框的临时状态
+  const [tempName, setTempName] = useState('');
   const [userApiKey, setUserApiKey] = useState(() => localStorage.getItem('amadeus_api_key') || '');
   const [showNameModal, setShowNameModal] = useState(false);
   const [sysadminLocalLog, setSysadminLocalLog] = useState([]);
@@ -802,18 +804,27 @@ const getTtsConfig = (charId, lang) => {
     }
   }, [userName]);
 
-  // 👇 3. 保存名字的函数
+  // 👇 3. 保存名字的函数 (修复版：解决点击无反应的问题)
   const handleSaveName = async (name) => {
       if (!name.trim()) return;
       const finalName = name.trim();
+      
+      // 1. ✅ 优先更新本地状态和缓存，保证界面立刻响应
       setUserName(finalName);
       localStorage.setItem('amadeus_username', finalName);
+      setShowNameModal(false); // ⚡ 移到这里：立刻关闭弹窗，不再等待数据库
       
-      if (user && isFirebaseActive) {
-          const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'user_profile', 'info');
-          await setDoc(ref, { name: finalName }, { merge: true });
+      // 2. ✅ 异步同步到云端 (增加错误捕获，防止卡死)
+      // 关键修复：排除 'local_guest'，因为访客没有数据库写入权限
+      if (user && isFirebaseActive && user.uid !== 'local_guest') {
+          try {
+              const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'user_profile', 'info');
+              await setDoc(ref, { name: finalName }, { merge: true });
+          } catch (e) {
+              console.warn("Name sync to cloud failed (Offline or Permission):", e);
+              // 这里失败没关系，因为本地已经保存了，下次登录会自动读取
+          }
       }
-      setShowNameModal(false);
   };
 
   // 👇 [新增] 保存记忆深度的函数
@@ -3099,7 +3110,7 @@ const handleAuth = async (method) => {
         </div>
       )}
 
-      {/* 👇 [新增] 名字输入弹窗 UI */}
+      {/* 👇 [修改] 名字输入弹窗 UI (适配移动端 + 确认按钮) */}
       {showNameModal && (
         <div className="absolute inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-xl p-6">
           <div className={`relative max-w-sm w-full bg-gray-900 border-2 ${themeBorderClass} p-8 rounded-lg shadow-2xl flex flex-col items-center gap-6`}>
@@ -3109,25 +3120,43 @@ const handleAuth = async (method) => {
               <p className="text-xs text-gray-500 uppercase tracking-wider">Please input your designation</p>
             </div>
             
+            {/* 输入框 */}
             <input 
               autoFocus
               type="text" 
               placeholder="User Name" 
+              value={tempName} // 绑定临时状态
+              onChange={(e) => setTempName(e.target.value)}
+              // 👇 关键：提示手机键盘显示“完成”按钮
+              enterKeyHint="done"
               className={`w-full bg-black/50 border border-gray-700 p-4 text-center text-white outline-none focus:border-${currentChar.theme}-500 transition-all rounded text-lg placeholder-gray-600`}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSaveName(e.target.value);
-              }}
-              onBlur={(e) => {
-                 // 失去焦点时如果内容不为空则保存，防止卡死
-                 if(e.target.value.trim()) handleSaveName(e.target.value);
+                if (e.key === 'Enter') handleSaveName(tempName);
               }}
             />
             
-            <p className="text-[10px] text-gray-600">Press [ENTER] to confirm</p>
+            {/* 👇 [新增] 显眼的确认按钮 (手机用户救星) */}
+            <button 
+                onClick={() => handleSaveName(tempName)}
+                disabled={!tempName.trim()}
+                className={`
+                    w-full py-3 mt-2 font-bold tracking-[0.2em] rounded transition-all duration-300
+                    flex items-center justify-center gap-2
+                    ${!tempName.trim() 
+                        ? 'bg-gray-800 text-gray-600 cursor-not-allowed border border-gray-700' 
+                        : `${themeBgClass} text-white hover:brightness-110 border border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.2)]`
+                    }
+                `}
+            >
+                CONFIRM IDENTITY <ChevronRight size={16} />
+            </button>
+
+            <p className="text-[10px] text-gray-600">
+                System requires explicit designation to proceed.
+            </p>
           </div>
         </div>
       )}
-      {/* Overlays with Scrollbars */}
       {/* Overlays with Scrollbars */}
 
 

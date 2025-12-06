@@ -10,6 +10,17 @@
 
 ## ✨ Key Features
 
+### 👁️ The Administrator & Simulation Hierarchy (God Mode)
+* **Observer vs. Participants:**
+    * Standard characters (e.g., Kurisu, Shiki) exist in isolated parallel simulations and are generally unaware of each other.
+    * The **System Administrator** operates in a meta-layer, possessing **Omniscient Surveillance** capabilities to read real-time chat logs from all active character threads.
+* **Reality Manipulation:**
+    * While characters perceive the world subjectively, the Administrator can utilize **Root Commands** to objectively alter their reality.
+    * **[SCENARIO]:** Instantly rewrites the environment (e.g., forcing it to rain in Kurisu's world).
+    * **[OVERRIDE]:** Directly influences a character's subconscious or physical actions, bypassing their free will.
+* **The Gatekeeper:**
+    * The Administrator holds the **Global Key Registry**, acting as the only bridge between isolated universes. They manage the encryption keys (TX/RX) required for the "Black Box Protocol," effectively deciding if and when characters are allowed to communicate with one another.
+
 ### 🧠 Core Intelligence (AI)
 
 - **Universal AI Adapter:** Seamlessly switch between **Google Gemini** (Default/Free), **OpenAI** (GPT-4), **DeepSeek**, or local LLMs via **Ollama**.
@@ -58,7 +69,7 @@ npm install
 
 ### 2. Configuration (`.env`)
 
-Create a `.env` file in the root directory. You can start with the defaults or add your own keys:
+Create a `.env` file in the root directory. You should add your own keys:
 
 ```env
 # Google Gemini API Key (Recommended for default brain)
